@@ -119,4 +119,46 @@
     <string name="hoy_iniciar">Start check-in</string>
     <string name="hoy_continuar">Continue service</string>
     <string name="hoy_ver_registro">See record</string>
+    <!-- EFT: operación en terreno -->
+    <string name="op_pasajeros">Passengers (%1$d)</string>
+    <string name="op_idiomas_grupo">Group languages</string>
+    <string name="op_guia_asignado">Assigned guide</string>
+    <string name="op_sin_guia">No guide assigned</string>
+    <string name="op_datos_ficticios">Fictitious data for academic purposes</string>
+    <string name="op_vuelo">Transfer flight</string>
+    <string name="op_llegada">Arrival (pickup at airport)</string>
+    <string name="op_salida">Departure (dropoff at airport)</string>
+    <string name="op_numero_vuelo">Flight number</string>
+    <string name="op_hora_programada">Scheduled time</string>
+    <string name="op_hora_estimada">Estimated time</string>
+    <string name="op_estado_vuelo">Status</string>
+    <string name="op_nuevo_pickup">Suggested new pickup</string>
+    <string name="op_actualizar_vuelo">Update time</string>
+    <string name="op_reportar_retraso">Report delay</string>
+    <string name="op_preparar_correo">Prepare notice email</string>
+    <string name="op_observacion">Reason / note</string>
+    <string name="op_minutos_retraso">Delay minutes</string>
+    <string name="op_guardar">Save</string>
+    <string name="op_cancelar">Cancel</string>
+    <string name="op_bitacora">Service log (%1$d)</string>
+    <string name="op_sin_bitacora">No log entries yet.</string>
+    <string name="op_nueva_entrada">New log entry</string>
+    <string name="op_categoria">Category</string>
+    <string name="op_descripcion">Description</string>
+    <string name="op_estado">Status</string>
+    <string name="op_evidencia">Attach simulated evidence</string>
+    <string name="op_siguiente_estado">Change status</string>
+    <string name="op_correo">Email</string>
+    <string name="op_historial">Service history</string>
+    <string name="op_sin_historial">No events recorded.</string>
+    <string name="op_pendientes_sync">%1$d local records pending sync</string>
+    <string name="op_todo_sync">Everything synced</string>
+    <string name="op_pendiente">pending</string>
+    <string name="op_mapa">Pickup point map</string>
+    <string name="op_mapa_fuente">Map: OpenStreetMap · circle = geofence radius</string>
+    <string name="op_tu_ubicacion">Your location</string>
+    <string name="op_motivo_rechazo">Reason for rejection</string>
+    <string name="op_rechazar_titulo">Reject assignment</string>
+    <string name="op_cambios_vuelo">Changes recorded: %1$d</string>
+    <string name="op_elegir_app">Send notice with…</string>
 </resources>

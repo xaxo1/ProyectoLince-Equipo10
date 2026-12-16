@@ -25,8 +25,8 @@ android {
         applicationId = "com.equipo10.lince"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "2.0.0"
+        versionCode = 3
+        versionName = "3.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // BuildConfig: la app lee estas constantes en tiempo de ejecución
@@ -78,7 +78,11 @@ kover {
     reports {
         filters {
             includes {
-                classes("com.equipo10.lince.viewmodel.*", "com.equipo10.lince.data.RepositorioLince*", "com.equipo10.lince.util.Geocerca*")
+                classes(
+                    "com.equipo10.lince.viewmodel.*", "com.equipo10.lince.data.RepositorioLince*", "com.equipo10.lince.util.Geocerca*",
+                    // EFT: operación en terreno (bitácora, vuelos, correo, pasajeros e historial)
+                    "com.equipo10.lince.data.RepositorioOperacion*", "com.equipo10.lince.util.ReglasOperacion*", "com.equipo10.lince.model.ReglasVuelo*"
+                )
             }
         }
         verify {
@@ -122,6 +126,9 @@ dependencies {
     // Offline: WorkManager sincroniza los hitos pendientes; DataStore guarda sesión e idioma
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.datastore.preferences)
+
+    // Mapa en pantalla con OpenStreetMap (osmdroid): pickup, radio de la geocerca y ubicación
+    implementation(libs.osmdroid.android)
 
     // Pruebas unitarias (JUnit + MockK + corrutinas)
     testImplementation(libs.junit)
