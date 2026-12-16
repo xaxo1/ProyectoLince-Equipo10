@@ -105,6 +105,16 @@ class DetalleServicioViewModelTest {
     }
 
     @Test
+    fun `check-in de un servicio que no es hoy no se registra ni se encola`() {
+        coEvery { repo.servicio(5) } returns Result.success(servicio(EstadoServicio.CONFIRMADO, fecha = "2020-01-01"))
+        val vm = vm().also { it.cargar(5) }
+        vm.avanzarEstado()
+        assertTrue(vm.uiState.value.mensaje!!.startsWith("Solo se puede hacer check-in el día del servicio"))
+        assertTrue(vm.uiState.value.mensajeEsAlerta)
+        coVerify(exactly = 0) { repo.registrarHito(any(), any(), any()) }
+    }
+
+    @Test
     fun `check-out cuando el servicio esta en curso`() {
         coEvery { repo.servicio(5) } returns Result.success(servicio(EstadoServicio.EN_CURSO))
         coEvery { repo.registrarHito(5, TipoHito.CHECK_OUT, any()) } returns
@@ -184,22 +194,32 @@ class DetalleServicioViewModelTest {
     fun `confirmar y rechazar la asignacion`() {
         coEvery { repo.servicio(5) } returns Result.success(servicio(EstadoServicio.CONFIRMADO))
         coEvery { repo.responderAsignacion(5, true, null) } returns Result.success("CONFIRMADA")
-        coEvery { repo.responderAsignacion(5, false, null) } returns Result.failure(RuntimeException())
+        coEvery { repo.responderAsignacion(5, false, "Sin vehículo") } returns Result.failure(RuntimeException())
         val vm = vm().also { it.cargar(5) }
         vm.responderAsignacion(true)
         assertEquals("CONFIRMADA", vm.uiState.value.servicio?.confirmacion)
         assertEquals("Asignación confirmada", vm.uiState.value.mensaje)
-        vm.responderAsignacion(false)
+        vm.responderAsignacion(false, "Sin vehículo")
         assertEquals("No se pudo responder", vm.uiState.value.mensaje)
     }
 
     @Test
     fun `rechazar la asignacion`() {
         coEvery { repo.servicio(5) } returns Result.success(servicio(EstadoServicio.CONFIRMADO))
-        coEvery { repo.responderAsignacion(5, false, null) } returns Result.success("RECHAZADA")
+        coEvery { repo.responderAsignacion(5, false, "Vehículo en mantención") } returns Result.success("RECHAZADA")
         val vm = vm().also { it.cargar(5) }
-        vm.responderAsignacion(false)
+        vm.responderAsignacion(false, "  Vehículo en mantención ")
         assertEquals("Asignación rechazada", vm.uiState.value.mensaje)
         assertTrue(vm.uiState.value.mensajeEsAlerta)
+    }
+
+    @Test
+    fun `rechazar sin motivo no llama al backend`() {
+        coEvery { repo.servicio(5) } returns Result.success(servicio(EstadoServicio.CONFIRMADO))
+        val vm = vm().also { it.cargar(5) }
+        vm.responderAsignacion(false, " ")
+        assertTrue(vm.uiState.value.mensaje.startsWith("Indica el motivo"))
+        assertTrue(vm.uiState.value.mensajeEsAlerta)
+        coVerify(exactly = 0) { repo.responderAsignacion(any(), false, any()) }
     }
 }
