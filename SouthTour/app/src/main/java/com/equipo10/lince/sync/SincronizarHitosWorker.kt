@@ -13,14 +13,19 @@ import com.equipo10.lince.data.ServiceLocator
 import java.util.concurrent.TimeUnit
 
 /**
- * WORKMANAGER: envía al backend los hitos que quedaron en Room sin conexión.
+ * WORKMANAGER: envía al backend los hitos que quedaron en Room sin conexión y marca como
+ * sincronizadas la bitácora y los cambios de vuelo guardados offline.
  * Solo corre cuando hay internet (restricción CONNECTED) y, si falla, reintenta con espera creciente.
  */
 class SincronizarHitosWorker(contexto: Context, parametros: WorkerParameters) : CoroutineWorker(contexto, parametros) {
 
     override suspend fun doWork(): Result =
         ServiceLocator.repositorio.sincronizarPendientes().fold(
-            onSuccess = { Result.success() },
+            onSuccess = {
+                // Con internet: la bitácora y los cambios de vuelo locales quedan sincronizados (sincronización académica)
+                ServiceLocator.operacion.marcarSincronizados()
+                Result.success()
+            },
             onFailure = { Result.retry() }
         )
 
