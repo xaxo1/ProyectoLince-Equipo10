@@ -4,7 +4,34 @@
 
 La aplicación **no asigna servicios**: la asignación la sigue resolviendo el equipo de operaciones y la app solo la consume. El pasajero no tiene acceso a esta aplicación.
 
-> MVP académico de DSY1105 - Aplicaciones Móviles (Duoc UC), Evaluación Parcial 4/5. Consume la **Lince API** académica de Southbound (solo lectura, datos sintéticos) y guarda los registros nuevos en un **backend propio Spring Boot**. No se conecta a sistemas productivos.
+> MVP académico de DSY1105 - Aplicaciones Móviles (Duoc UC), Examen Final Transversal (EFT). Consume la **Lince API** académica de Southbound (solo lectura, datos sintéticos) y guarda los registros nuevos en un **backend propio Spring Boot**. No se conecta a sistemas productivos.
+
+## 📦 Descargar el APK firmado
+
+**[`apk/SouthTour-v3.0.0.apk`](apk/SouthTour-v3.0.0.apk)** — versión 3.0.0 (versionCode 3), firmada con el keystore del equipo.
+Instalar en un Android 7.0 o superior: copiar el archivo al teléfono y abrirlo (permitir *instalar apps desconocidas*), o `adb install apk/SouthTour-v3.0.0.apk`.
+Para usar todas las funciones el backend propio debe estar corriendo (ver [Cómo ejecutar](#️-cómo-ejecutar)).
+
+## 🆕 Novedades del EFT (versión 3.0.0)
+
+| Funcionalidad | Qué hace | Dónde está |
+|---|---|---|
+| **Mapa del punto de pickup** | Mapa OpenStreetMap dentro de la app con el marcador del hotel, el **círculo del radio de la geocerca** y la ubicación actual del usuario | `ui/screens/MapaServicio.kt` |
+| **Bitácora del servicio** | Registro de novedades durante el servicio: categoría (vehículo, pasajeros, ruta, vuelo, seguridad…), descripción validada (10–500 caracteres), estado (abierta / en seguimiento / cerrada), autor, fecha y evidencia simulada | `OperacionSecciones.kt`, `RepositorioOperacion.kt` |
+| **Cambio de hora y retraso de vuelo** | En traslados al aeropuerto: actualizar la hora estimada o reportar un retraso (+15/30/60/90 min) con motivo obligatorio. Calcula el estado (a tiempo / retrasado / adelantado) y sugiere el nuevo pickup en llegadas | `ReglasOperacion.kt`, `model/Operacion.kt` |
+| **Correo de aviso** | Prepara un correo con el resumen del cambio de vuelo o de la bitácora y abre la app de correo del teléfono (destinatario ficticio `coordinacion@lince-demo.cl`) | `OperacionViewModel.kt` |
+| **Pasajeros del servicio** | Lista de pasajeros **ficticios** (nombre, adulto/niño, nacionalidad e idiomas), idiomas del grupo, guía y transportista asignados | `ReglasOperacion.generarPasajeros` |
+| **Historial del servicio** | Línea de tiempo con confirmación, check-in/out, incidencias, bitácora, cambios de vuelo y correos, e indicador de registros pendientes de sincronizar | `RepositorioOperacion.historial` |
+| **Rechazo con motivo** | Rechazar una asignación exige escribir el motivo (mín. 5 caracteres) | `DetalleServicioScreen.kt` |
+| **Todo funciona sin internet** | Bitácora, vuelos, correos y pasajeros se guardan en **Room**; el check-in/out sin conexión queda en cola y **WorkManager** lo envía al volver la red | `data/local/`, `sync/` |
+
+### Mejoras a partir de la retroalimentación de la EV3
+
+| Comentario recibido | Mejora implementada |
+|---|---|
+| Poder reportar los **incidentes que ocurren durante el servicio** | Nueva **bitácora del servicio** con categoría, estado, evidencia y envío por correo a coordinación |
+| ¿Cómo se reporta la **llegada sin internet**? | El check-in queda guardado en el teléfono como **pendiente** y se sincroniza solo al volver la conexión; el historial muestra cuántos registros faltan. Además, la app valida la fecha antes de encolarlo para que no se pierda un registro que el servidor rechazaría |
+| El **radio de la geocerca** se mostraba solo como coordenadas; mejor una **imagen del mapa** | **Mapa OpenStreetMap** con el círculo del radio y el marcador del hotel |
 
 ## 🎨 Identidad Visual
 
@@ -118,17 +145,20 @@ ProyectoLince-Equipo10/
 │   └── app/src/
 │       ├── main/java/com/equipo10/lince/
 │       │   ├── model/                  → Modelos y estados de pantalla (UiState)
-│       │   ├── data/RepositorioLince.kt→ Único acceso a datos (Lince API + backend + Room)
+│       │   ├── data/RepositorioLince.kt→ Acceso a datos (Lince API + backend + Room)
+│       │   ├── data/RepositorioOperacion.kt → Bitácora, vuelos, correos, pasajeros e historial (Room, local-first)
 │       │   ├── data/remoto/            → Retrofit: LinceApi, BackendApi, Red (interceptores, errores requestId)
 │       │   ├── data/local/             → Room: Entities, DAOs y LinceDatabase (caché y cola offline)
 │       │   ├── data/Sesion.kt          → DataStore: JWT, usuario e idioma
 │       │   ├── sync/                   → WorkManager: SincronizarHitosWorker
 │       │   ├── viewmodel/              → ViewModel + StateFlow por pantalla
 │       │   ├── ui/                     → Pantallas, navegación por rol, componentes y tema
-│       │   └── util/Geocerca.kt        → Haversine y regla de llegada
+│       │   ├── util/Geocerca.kt        → Haversine y regla de llegada
+│       │   └── util/ReglasOperacion.kt → Validaciones de bitácora, vuelo y rechazo; pasajeros ficticios
 │       ├── main/res/values(-en)/       → Textos en español e inglés
 │       ├── test/                       → JUnit + MockK (ViewModel, Repositorio, Geocerca)
 │       └── androidTest/                → Compose UI Test (formulario de login)
+├── apk/SouthTour-v3.0.0.apk          → APK release firmado
 ├── backend/                            → Microservicio Spring Boot (Swagger, JWT, BD)
 │   ├── src/main/java/cl/duoc/lince/    → modelo, repositorio, servicio, seguridad, web, lince
 │   └── config/secretos.properties.example
@@ -187,7 +217,7 @@ Errores en formato `{ "error": { "code", "message", "requestId" } }` (igual que 
 ### 3. APK release firmada
 1. Crear el keystore **fuera del repositorio**: `keytool -genkeypair -keystore southtour-release.jks -alias southtour -keyalg RSA -keysize 2048 -validity 10000`
 2. Agregar en `SouthTour/local.properties`: `firma.keystore`, `firma.storePassword`, `firma.keyAlias`, `firma.keyPassword`.
-3. `gradlew.bat :app:assembleRelease` → `SouthTour/app/build/outputs/apk/release/app-release.apk` (versión **2.0.0**, versionCode **2**). El `signingConfigs` de `app/build.gradle.kts` lee esos valores; el `.jks` y las claves nunca se suben.
+3. `gradlew.bat :app:assembleRelease` → `SouthTour/app/build/outputs/apk/release/app-release.apk` (versión **3.0.0**, versionCode **3**). El `signingConfigs` de `app/build.gradle.kts` lee esos valores; el `.jks` y las claves nunca se suben.
 4. Instalar en el teléfono: `adb install app-release.apk` (o copiar el archivo y abrirlo).
 
 ### Usuarios de prueba (clave `1234`, datos ficticios)
@@ -202,11 +232,11 @@ Errores en formato `{ "error": { "code", "message", "requestId" } }` (igual que 
 
 | Tipo | Dónde | Cómo ejecutar |
 |---|---|---|
-| Unitarias JUnit + MockK (**107 pruebas**) | `SouthTour/app/src/test/` | `gradlew.bat :app:testDebugUnitTest` |
-| Cobertura Kover (ViewModel + Repositorio + Geocerca): **99,4 % de líneas** (mínimo exigido 90 %) | reporte en `app/build/reports/kover/htmlDebug/index.html` | `gradlew.bat :app:koverHtmlReportDebug :app:koverVerifyDebug` |
+| Unitarias JUnit + MockK (**151 pruebas**) | `SouthTour/app/src/test/` | `gradlew.bat :app:testDebugUnitTest` |
+| Cobertura Kover (ViewModels + Repositorios + reglas): **99,6 % de líneas** (mínimo exigido 90 %) | reporte en `app/build/reports/kover/htmlDebug/index.html` | `gradlew.bat :app:koverHtmlReportDebug :app:koverVerifyDebug` |
 | Compose UI Test (formulario de login con datos inválidos, **3 pruebas**) | `SouthTour/app/src/androidTest/` | `gradlew.bat :app:connectedDebugAndroidTest` (emulador o teléfono conectado) |
 
-Casos cubiertos: geocerca dentro/fuera del radio, regla de 15 minutos, GPS impreciso, roles, estados de servicio (CF/XX, CX/DL), errores de Retrofit (400/401/404 con requestId), sin conexión → cola en Room → sincronización sin duplicados.
+Casos cubiertos: geocerca dentro/fuera del radio, regla de 15 minutos, GPS impreciso, roles, estados de servicio (CF/XX, CX/DL), errores de Retrofit (400/401/404 con requestId), sin conexión → cola en Room → sincronización sin duplicados, check-in fuera de fecha, validaciones de bitácora (categoría, largo), número y hora de vuelo, retraso que cruza medianoche, motivo obligatorio al rechazar, pasajeros deterministas y orden del historial.
 
 ## 👥 Integrantes (Equipo 10)
 
@@ -223,6 +253,6 @@ Sección DSY1105-003D
 - Kotlin · Jetpack Compose (Material 3) · MVVM · Navigation Compose
 - Retrofit + OkHttp + Gson (Lince API y backend propio)
 - Room + KSP · DataStore · WorkManager (offline y sincronización)
-- LocationManager (GPS, geocerca con Haversine) · Activity Result API (cámara)
+- osmdroid (mapa OpenStreetMap, sin API key) · LocationManager (GPS, geocerca con Haversine) · Activity Result API (cámara)
 - JUnit + MockK + kotlinx-coroutines-test · Kover · Compose UI Test
 - Spring Boot 4 · Spring Data JPA · H2 · Spring Security + JWT (jjwt) · springdoc OpenAPI (Swagger)

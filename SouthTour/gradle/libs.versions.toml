@@ -20,6 +20,7 @@ kover = "0.9.10"
 androidxTestRunner = "1.7.0"
 androidxJunit = "1.3.0"
 espresso = "3.7.0"
+osmdroid = "6.1.20"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -46,6 +47,8 @@ okhttp-logging = { group = "com.squareup.okhttp3", name = "logging-interceptor",
 # Sincronización offline y preferencias
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+# Mapa: OpenStreetMap (sin API key)
+osmdroid-android = { group = "org.osmdroid", name = "osmdroid-android", version.ref = "osmdroid" }
 # Pruebas
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }

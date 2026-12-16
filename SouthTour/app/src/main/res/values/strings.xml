@@ -119,4 +119,46 @@
     <string name="hoy_iniciar">Iniciar check-in</string>
     <string name="hoy_continuar">Continuar servicio</string>
     <string name="hoy_ver_registro">Ver registro</string>
+    <!-- EFT: operación en terreno -->
+    <string name="op_pasajeros">Pasajeros (%1$d)</string>
+    <string name="op_idiomas_grupo">Idiomas del grupo</string>
+    <string name="op_guia_asignado">Guía asignado</string>
+    <string name="op_sin_guia">Sin guía asignado</string>
+    <string name="op_datos_ficticios">Datos ficticios para fines académicos</string>
+    <string name="op_vuelo">Vuelo del traslado</string>
+    <string name="op_llegada">Llegada (pickup en aeropuerto)</string>
+    <string name="op_salida">Salida (dropoff en aeropuerto)</string>
+    <string name="op_numero_vuelo">N° de vuelo</string>
+    <string name="op_hora_programada">Hora programada</string>
+    <string name="op_hora_estimada">Hora estimada</string>
+    <string name="op_estado_vuelo">Estado</string>
+    <string name="op_nuevo_pickup">Nuevo pickup sugerido</string>
+    <string name="op_actualizar_vuelo">Actualizar hora</string>
+    <string name="op_reportar_retraso">Reportar retraso</string>
+    <string name="op_preparar_correo">Preparar correo de aviso</string>
+    <string name="op_observacion">Motivo / observación</string>
+    <string name="op_minutos_retraso">Minutos de retraso</string>
+    <string name="op_guardar">Guardar</string>
+    <string name="op_cancelar">Cancelar</string>
+    <string name="op_bitacora">Bitácora del servicio (%1$d)</string>
+    <string name="op_sin_bitacora">Aún no hay registros en la bitácora.</string>
+    <string name="op_nueva_entrada">Nueva entrada de bitácora</string>
+    <string name="op_categoria">Categoría</string>
+    <string name="op_descripcion">Descripción</string>
+    <string name="op_estado">Estado</string>
+    <string name="op_evidencia">Adjuntar evidencia simulada</string>
+    <string name="op_siguiente_estado">Cambiar estado</string>
+    <string name="op_correo">Correo</string>
+    <string name="op_historial">Historial del servicio</string>
+    <string name="op_sin_historial">Sin eventos registrados.</string>
+    <string name="op_pendientes_sync">%1$d registros locales pendientes de sincronizar</string>
+    <string name="op_todo_sync">Todo sincronizado</string>
+    <string name="op_pendiente">pendiente</string>
+    <string name="op_mapa">Mapa del punto de pickup</string>
+    <string name="op_mapa_fuente">Mapa: OpenStreetMap · círculo = radio de la geocerca</string>
+    <string name="op_tu_ubicacion">Tu ubicación</string>
+    <string name="op_motivo_rechazo">Motivo del rechazo</string>
+    <string name="op_rechazar_titulo">Rechazar asignación</string>
+    <string name="op_cambios_vuelo">Cambios registrados: %1$d</string>
+    <string name="op_elegir_app">Enviar aviso con…</string>
 </resources>

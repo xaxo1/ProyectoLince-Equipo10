@@ -12,6 +12,7 @@ import com.equipo10.lince.model.TipoHito
 import com.equipo10.lince.model.Ubicacion
 import com.equipo10.lince.util.Formatos
 import com.equipo10.lince.util.Geocerca
+import com.equipo10.lince.util.ReglasOperacion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -71,6 +72,14 @@ class DetalleServicioViewModel(
             EstadoServicio.EN_CURSO -> TipoHito.CHECK_OUT
             else -> return
         }
+        // Misma regla que el servidor: el check-in solo el día del servicio. Se valida aquí para que,
+        // sin internet, no quede en la cola un registro que el servidor rechazará al sincronizar.
+        if (tipo == TipoHito.CHECK_IN && servicio.fecha != Formatos.hoy()) {
+            _uiState.update {
+                it.copy(mensaje = "Solo se puede hacer check-in el día del servicio (${Formatos.fechaLegible(servicio.fecha)})", mensajeEsAlerta = true)
+            }
+            return
+        }
         _uiState.update { it.copy(procesando = true, mensaje = "Obteniendo ubicación GPS...", mensajeEsAlerta = false) }
         viewModelScope.launch {
             val ubicacion = leerUbicacion().getOrElse { e ->
@@ -123,11 +132,18 @@ class DetalleServicioViewModel(
         }
     }
 
-    /** Confirmar o rechazar la asignación (queda en el backend propio). */
-    fun responderAsignacion(confirmar: Boolean) {
+    /** Confirmar o rechazar la asignación (queda en el backend propio). Rechazar exige un motivo. */
+    fun responderAsignacion(confirmar: Boolean, motivo: String? = null) {
         val servicio = _uiState.value.servicio ?: return
+        if (!confirmar) {
+            val validacion = ReglasOperacion.validarMotivoRechazo(motivo)
+            if (!validacion.valida) {
+                _uiState.update { it.copy(mensaje = validacion.errores.values.first(), mensajeEsAlerta = true) }
+                return
+            }
+        }
         viewModelScope.launch {
-            repositorio.responderAsignacion(servicio.id, confirmar, null)
+            repositorio.responderAsignacion(servicio.id, confirmar, if (confirmar) null else motivo?.trim())
                 .onSuccess { estado ->
                     _uiState.update {
                         it.copy(

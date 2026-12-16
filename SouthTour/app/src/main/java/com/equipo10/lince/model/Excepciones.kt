@@ -24,3 +24,7 @@ class UbicacionNoDisponibleException(mensaje: String) :
 /** Bloqueos de disponibilidad que no cumplen la regla de una semana de anticipación. */
 class BloqueoNoPermitidoException(mensaje: String) :
     Exception(mensaje)
+
+/** Formulario con datos obligatorios faltantes o inválidos: errores por campo. */
+class ValidacionException(val errores: Map<String, String>) :
+    Exception(errores.values.firstOrNull() ?: "Datos inválidos")

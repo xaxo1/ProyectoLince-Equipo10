@@ -11,8 +11,12 @@ import androidx.room.RoomDatabase
  * y las fotos de las incidencias.
  */
 @Database(
-    entities = [HitoPendienteEntity::class, ServicioCacheEntity::class, FotoIncidenciaEntity::class],
-    version = 2,
+    entities = [
+        HitoPendienteEntity::class, ServicioCacheEntity::class, FotoIncidenciaEntity::class,
+        // Versión 3 (EFT): operación en terreno sin conexión
+        PasajeroEntity::class, BitacoraEntity::class, CambioVueloEntity::class, CorreoEntity::class
+    ],
+    version = 3,
     exportSchema = false
 )
 abstract class LinceDatabase : RoomDatabase() {
@@ -20,6 +24,7 @@ abstract class LinceDatabase : RoomDatabase() {
     abstract fun hitoPendienteDao(): HitoPendienteDao
     abstract fun servicioCacheDao(): ServicioCacheDao
     abstract fun fotoIncidenciaDao(): FotoIncidenciaDao
+    abstract fun operacionDao(): OperacionDao
 
     companion object {
         @Volatile

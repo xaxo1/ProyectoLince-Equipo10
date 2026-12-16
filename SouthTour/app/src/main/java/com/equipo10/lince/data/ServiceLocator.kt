@@ -20,6 +20,8 @@ object ServiceLocator {
         private set
     lateinit var repositorio: RepositorioLince
         private set
+    lateinit var operacion: RepositorioOperacion
+        private set
 
     fun inicializar(context: Context) {
         val app = context.applicationContext
@@ -37,6 +39,12 @@ object ServiceLocator {
             cache = db.servicioCacheDao(),
             fotos = db.fotoIncidenciaDao(),
             almacenFotos = { foto -> guardarFoto(carpetaFotos, foto) },
+            programarSincronizacion = { SincronizarHitosWorker.programar(app) }
+        )
+        operacion = RepositorioOperacion(
+            dao = db.operacionDao(),
+            autor = { sesion.usuario?.nombre ?: "Sin sesión" },
+            ahora = { com.equipo10.lince.util.Formatos.fechaHoraActual() },
             programarSincronizacion = { SincronizarHitosWorker.programar(app) }
         )
     }

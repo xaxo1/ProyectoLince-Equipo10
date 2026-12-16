@@ -32,7 +32,9 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.ReportProblem
 import androidx.compose.material.icons.filled.ShareLocation
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -46,7 +48,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -116,6 +120,7 @@ fun DetalleServicioScreen(
             onMedir = { conPermiso(viewModel::medirDistancia) },
             onReportarPosicion = { conPermiso(viewModel::reportarPosicion) },
             onResponder = viewModel::responderAsignacion,
+            refrescarOperacion = estado.ultimoRegistro to servicio.estado,
             onWaze = { abrirWaze(contexto, estado, servicio) },
             onVerReserva = { onVerReserva(servicio.id) },
             onReportarIncidencia = { onReportarIncidencia(servicio.id) }
@@ -136,11 +141,13 @@ private fun ContenidoDetalle(
     onAvanzar: () -> Unit,
     onMedir: () -> Unit,
     onReportarPosicion: () -> Unit,
-    onResponder: (Boolean) -> Unit,
+    onResponder: (Boolean, String?) -> Unit,
+    refrescarOperacion: Any?,
     onWaze: () -> Unit,
     onVerReserva: () -> Unit,
     onReportarIncidencia: () -> Unit
 ) {
+    var dialogoRechazo by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -166,6 +173,22 @@ private fun ContenidoDetalle(
         BannerMensaje(texto = estado.mensaje, esAlerta = estado.mensajeEsAlerta)
 
         // ---------- Confirmar / rechazar la asignación ----------
+        if (dialogoRechazo) {
+            var motivo by remember { mutableStateOf("") }
+            AlertDialog(
+                onDismissRequest = { dialogoRechazo = false },
+                title = { Text(stringResource(R.string.op_rechazar_titulo)) },
+                text = {
+                    OutlinedTextField(
+                        value = motivo, onValueChange = { motivo = it },
+                        label = { Text(stringResource(R.string.op_motivo_rechazo)) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                },
+                confirmButton = { TextButton(onClick = { dialogoRechazo = false; onResponder(false, motivo) }) { Text(stringResource(R.string.rechazar)) } },
+                dismissButton = { TextButton(onClick = { dialogoRechazo = false }) { Text(stringResource(R.string.op_cancelar)) } }
+            )
+        }
         if (servicio.estado == EstadoServicio.CONFIRMADO) {
             Seccion(stringResource(R.string.asignacion)) {
                 Text(
@@ -177,12 +200,12 @@ private fun ContenidoDetalle(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { onResponder(true) }, modifier = Modifier.weight(1f)) {
+                    Button(onClick = { onResponder(true, null) }, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.confirmar))
                     }
-                    OutlinedButton(onClick = { onResponder(false) }, modifier = Modifier.weight(1f),
+                    OutlinedButton(onClick = { dialogoRechazo = true }, modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
                         Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
@@ -199,6 +222,8 @@ private fun ContenidoDetalle(
             if (geocerca != null) {
                 FilaDetalle(stringResource(R.string.radio_geocerca), "${geocerca.radioMetros} m")
                 FilaDetalle(stringResource(R.string.centro), String.format(Locale.US, "%.5f, %.5f", geocerca.latitud, geocerca.longitud))
+                // Mapa OpenStreetMap: punto de pickup, radio de la geocerca y la ubicación del teléfono
+                MapaServicio(geocerca = geocerca, ubicacion = estado.ubicacionActual)
             } else {
                 Text(stringResource(R.string.sin_geocerca), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
@@ -260,6 +285,9 @@ private fun ContenidoDetalle(
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.ir_con_waze, servicio.puntoPickup))
         }
+
+        // ---------- Operación en terreno: pasajeros, vuelo, bitácora, correo e historial ----------
+        SeccionesOperacion(servicioId = servicio.id, refrescar = refrescarOperacion)
 
         // ---------- Incidencias ----------
         Seccion(stringResource(R.string.incidencias_titulo, estado.incidencias.size)) {
